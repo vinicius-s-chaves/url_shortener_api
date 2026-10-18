@@ -10,7 +10,10 @@ export const createShortenURL = async (req, res, next) => {
         const newUrl = await prisma.shortenUrl.create({
             data: {
                 url,
-                shortCode: Date.now().toString(36)
+                shortCode: Date.now().toString(36),
+                user: {
+                    connect: { email: req.user.email }
+                }
             }
         })
         await prisma.accessCount.create({

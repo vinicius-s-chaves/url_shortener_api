@@ -6,19 +6,35 @@ import { prisma } from "../lib/prisma.js";
 
 beforeAll(async () => {
     process.env.NODE_ENV = "test"
+    await prisma.user.deleteMany()
+    await request(app)
+                .post("/auth/signup")
+                .send({
+                    name: "vinicius",
+                    email: "vinicius@email.com",
+                    password: "12345678",
+                    confirmPassword: "12345678"
+                })
 })
 
 beforeEach(async () => {
     await prisma.shortenUrl.deleteMany()
 })
 
-describe.skip("Shorten Router", () => {
+const user = await request(app)
+    .post("/auth/login")
+    .send({ email: "vinicius@email.com", password: "12345678" })
+
+const token = user.body.token
+
+describe("Shorten Router", () => {
     describe("Create new shorten URL", () => {
         it("creates URL and returns its data", async () => {
             const response = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
-    
+                .set("Authorization", `Bearer ${token}`)
+
             expect(response.status).toBe(201)
             expect(response.body).toHaveProperty("url")
             expect(response.body).toHaveProperty("shortCode")
@@ -29,6 +45,7 @@ describe.skip("Shorten Router", () => {
             const response = await request(app)
                 .post("/shorten")
                 .send({ url: "daojdnsaojdnsa" })
+                .set("Authorization", `Bearer ${token}`)
     
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("errors")
@@ -38,16 +55,19 @@ describe.skip("Shorten Router", () => {
             const response = await request(app)
             .post("/shorten")
             .send({})
+            .set("Authorization", `Bearer ${token}`)
             
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("errors")
         })
     })
+
     describe("Get shorten URL", () => {
-        it("gets url's data", async () => {
+        it.skip("gets url's data", async () => {
             const url = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
+                .set("Authorization", `Bearer ${token}`)
 
             const response = await request(app)
                 .get(`/shorten/${url.body.shortCode}`)
@@ -56,14 +76,14 @@ describe.skip("Shorten Router", () => {
             expect(response.body).toEqual(url.body)
         })
 
-        it("returns 404 if url does not exist", async () => {
+        it.skip("returns 404 if url does not exist", async () => {
             const response = await request(app).get("/shorten/asdasd")
 
             expect(response.status).toBe(404)
         })
     })
 
-    describe("Update shorten URL", () => {
+    describe.skip("Update shorten URL", () => {
         it("updates an existing url", async () => {
             const url = await request(app)
             .post("/shorten")
@@ -110,7 +130,7 @@ describe.skip("Shorten Router", () => {
         })
     })
 
-    describe("Get URL status", () => {
+    describe.skip("Get URL status", () => {
         it("gets url access count", async () => {
             const url = await request(app)
                 .post("/shorten")
