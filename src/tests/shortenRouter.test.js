@@ -10,8 +10,8 @@ beforeAll(async () => {
     await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
+                    name: "chaves",
+                    email: "chaves@email.com",
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 const user = await request(app)
     .post("/auth/login")
-    .send({ email: "vinicius@email.com", password: "12345678" })
+    .send({ email: "chaves@email.com", password: "12345678" })
 
 const token = user.body.token
 
@@ -46,7 +46,7 @@ describe("Shorten Router", () => {
                 .post("/shorten")
                 .send({ url: "daojdnsaojdnsa" })
                 .set("Authorization", `Bearer ${token}`)
-    
+
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("errors")
         })
@@ -63,7 +63,7 @@ describe("Shorten Router", () => {
     })
 
     describe("Get shorten URL", () => {
-        it.skip("gets url's data", async () => {
+        it("gets url's data", async () => {
             const url = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
@@ -76,7 +76,7 @@ describe("Shorten Router", () => {
             expect(response.body).toEqual(url.body)
         })
 
-        it.skip("returns 404 if url does not exist", async () => {
+        it("returns 404 if url does not exist", async () => {
             const response = await request(app).get("/shorten/asdasd")
 
             expect(response.status).toBe(404)

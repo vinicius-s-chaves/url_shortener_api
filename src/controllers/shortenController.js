@@ -29,12 +29,11 @@ export const getShortUrl = async (req, res, next) => {
     const { shortCode } = req.params
     try {
         const url = await prisma.shortenUrl.findUnique({
-            where: { shortCode },
-            include: { count: true }
+            where: { shortCode }
         })
         if(!url) throw new CustomError(404, "URL Not Found")
         await prisma.accessCount.update({
-            where: { id: url.count.id },
+            where: { url_id: url.id },
             data: { count: { increment: 1 } },
         })
         res.json({
@@ -42,7 +41,8 @@ export const getShortUrl = async (req, res, next) => {
             url: url.url,
             shortCode: url.shortCode,
             createdAt: url.createdAt,
-            updatedAt: url.updatedAt
+            updatedAt: url.updatedAt,
+            user_id: url.user_id
         })
     } catch (error) {
         next(error)
