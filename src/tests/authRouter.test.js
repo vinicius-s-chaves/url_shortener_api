@@ -1,15 +1,18 @@
 import "dotenv/config"
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import request from "supertest"
 import { prisma } from "../lib/prisma.js";
 import app from "../app.js"
+import { createTestUser } from "./helpers/createTestUser.js";
+
+const password = "authpassword"
 
 beforeAll(() => {
     process.env.NODE_ENV = "test"
 })
 
-beforeEach(async () => {
-    await prisma.user.deleteMany()
+afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: { startsWith: "auth-" } } })
 })
 
 describe("Auth Router", () => {
@@ -18,8 +21,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: `${Date.now()}`,
-                    email: `${Date.now()}@email.com`,
+                    name: `auth-${Date.now()}`,
+                    email: `auth-${Date.now()}@email.com`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -34,7 +37,7 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    email: `${Date.now()}@email.com`,
+                    email: `auth-${Date.now()}@email.com`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -48,7 +51,7 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: `${Date.now()}`,
+                    name: `auth-${Date.now()}`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -62,8 +65,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: `${Date.now()}`,
-                    email: `${Date.now()}@email.com`
+                    name: `auth-${Date.now()}`,
+                    email: `auth-${Date.now()}@email.com`
                 })
 
             expect(response.status).toBe(400)
@@ -75,8 +78,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: `${Date.now()}`,
-                    email: `${Date.now()}@email.com`,
+                    name: `auth-${Date.now()}`,
+                    email: `auth-${Date.now()}@email.com`,
                     password: "123456789",
                     confirmPassword: "12345678"
                 })
@@ -88,34 +91,23 @@ describe("Auth Router", () => {
     })
 
     describe("login", () => {
-        const user = {
-            name: `${Date.now()}`,
-            email: `${Date.now()}@email.com`,
-            password: "12345678",
-            confirmPassword: "12345678"
-        }
-
         it("returns a token", async () => {
-            await request(app)
-                .post("/auth/signup")
-                .send(user)
+            const user = await createTestUser("auth", password)
 
             const response = await request(app)
                 .post("/auth/login")
-                .send({ email: user.email, password: user.password })
-            
+                .send({ email: user.email, password })
+                
             expect(response.status).toBe(200)
             expect(response.body).toHaveProperty("token")
         })
 
         it("rejects nonexistent email", async () => {
-            await request(app)
-                .post("/auth/signup")
-                .send(user)
+            const user = await createTestUser("auth", password)
 
             const response = await request(app)
                 .post("/auth/login")
-                .send({ email: "invalid@email.com", password: user.password })
+                .send({ email: "invalid@email.com", password })
             
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("message")
@@ -123,9 +115,7 @@ describe("Auth Router", () => {
         })
 
         it("rejects invalid password", async () => {
-            await request(app)
-                .post("/auth/signup")
-                .send(user)
+            const user = await createTestUser("auth", password)
 
             const response = await request(app)
                 .post("/auth/login")

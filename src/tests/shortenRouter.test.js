@@ -1,31 +1,28 @@
 import "dotenv/config"
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import request from "supertest"
 import app from "../app.js"
 import { prisma } from "../lib/prisma.js";
 import { getAuthToken } from "./helpers/getAuthToken.js";
+import { createTestUser } from "./helpers/createTestUser.js";
 
 let token
-const user = {
-        name: `${Date.now()}`,
-        email: `${Date.now()}@email.com`,
-        password: "12345678",
-        confirmPassword: "12345678"
-    }
+const password = "urlpassword"
 
 beforeAll(async () => {
     process.env.NODE_ENV = "test"
 
-    await prisma.user.deleteMany()
-    await request(app)
-        .post("/auth/signup")
-        .send(user)
+    const user = await createTestUser("shorten", password)
 
-    token = await getAuthToken(user.email, user.password)
+    token = await getAuthToken(user.email, password)
 })
 
 beforeEach(async () => {
     await prisma.shortenUrl.deleteMany()
+})
+
+afterAll(async () => {
+    await prisma.user.deleteMany({ where: { email: { startsWith: "shorten-" } } })
 })
 
 describe("Shorten Router", async () => {
