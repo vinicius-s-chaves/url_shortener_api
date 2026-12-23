@@ -3,8 +3,6 @@ import { prisma } from "../lib/prisma.js"
 import CustomError from "../utils/CustomError.js"
 
 export const createShortenURL = async (req, res, next) => {
-    const errors = validationResult(req)
-    if(!errors.isEmpty()) return res.status(400).json(errors)
     const { url } = req.body
     try {
         const newUrl = await prisma.shortenUrl.create({
@@ -50,8 +48,6 @@ export const getShortUrl = async (req, res, next) => {
 }
 
 export const updateShortUrl = async (req, res, next) => {
-    const errors = validationResult(req)
-    if(!errors.isEmpty()) return res.status(400).json(errors)
     const { shortCode } = req.params
     const { url } = req.body
     try {
