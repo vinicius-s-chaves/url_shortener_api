@@ -3,37 +3,38 @@ import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import request from "supertest"
 import app from "../app.js"
 import { prisma } from "../lib/prisma.js";
+import { getAuthToken } from "./helpers/getAuthToken.js";
+
+let token
+const user = {
+        name: `${Date.now()}`,
+        email: `${Date.now()}@email.com`,
+        password: "12345678",
+        confirmPassword: "12345678"
+    }
 
 beforeAll(async () => {
     process.env.NODE_ENV = "test"
+
     await prisma.user.deleteMany()
     await request(app)
-                .post("/auth/signup")
-                .send({
-                    name: "chaves",
-                    email: "chaves@email.com",
-                    password: "12345678",
-                    confirmPassword: "12345678"
-                })
+        .post("/auth/signup")
+        .send(user)
+
+    token = await getAuthToken(user.email, user.password)
 })
 
 beforeEach(async () => {
     await prisma.shortenUrl.deleteMany()
 })
 
-const user = await request(app)
-    .post("/auth/login")
-    .send({ email: "chaves@email.com", password: "12345678" })
-
-const token = user.body.token
-
-describe("Shorten Router", () => {
+describe("Shorten Router", async () => {
     describe("Create new shorten URL", () => {
         it("creates URL and returns its data", async () => {
             const response = await request(app)
                 .post("/shorten")
+                .set({ authorization: `Bearer ${token}` })
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
-                .set("Authorization", `Bearer ${token}`)
 
             expect(response.status).toBe(201)
             expect(response.body).toHaveProperty("url")
@@ -45,7 +46,7 @@ describe("Shorten Router", () => {
             const response = await request(app)
                 .post("/shorten")
                 .send({ url: "daojdnsaojdnsa" })
-                .set("Authorization", `Bearer ${token}`)
+                .set({ authorization: `Bearer ${token}` })
 
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("errors")
@@ -67,7 +68,7 @@ describe("Shorten Router", () => {
             const url = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
-                .set("Authorization", `Bearer ${token}`)
+                .set({ authorization: `Bearer ${token}` })
 
             const response = await request(app)
                 .get(`/shorten/${url.body.shortCode}`)
@@ -83,11 +84,12 @@ describe("Shorten Router", () => {
         })
     })
 
-    describe.skip("Update shorten URL", () => {
+    describe("Update shorten URL", () => {
         it("updates an existing url", async () => {
             const url = await request(app)
             .post("/shorten")
             .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
+            .set({ authorization: `Bearer ${token}` })
             
             const newUrl = "https://open.spotify.com/intl-pt/"
             const response = await request(app)
@@ -130,11 +132,12 @@ describe("Shorten Router", () => {
         })
     })
 
-    describe.skip("Get URL status", () => {
+    describe("Get URL status", () => {
         it("gets url access count", async () => {
             const url = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
+                .set({ authorization: `Bearer ${token}` })
 
             const response = await request(app)
                 .get(`/shorten/${url.body.shortCode}/stats`)
@@ -148,6 +151,7 @@ describe("Shorten Router", () => {
             const url = await request(app)
                 .post("/shorten")
                 .send({ url: "https://roadmap.sh/projects/url-shortening-service" })
+                .set({ authorization: `Bearer ${token}` })
 
             await request(app).get(`/shorten/${url.body.shortCode}`)
             const response = await request(app)

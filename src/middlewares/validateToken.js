@@ -1,7 +1,7 @@
 import "dotenv/config"
 import jwt from "jsonwebtoken"
 
-export const validateToken = (req, res, next) => {
+export const validateToken = async (req, res, next) => {
     const authHeader = req.headers["authorization"]
     const token = authHeader && authHeader.split(" ")[1]
     if(!token) return res.status(401).json({ message: "Unauthorized" })
