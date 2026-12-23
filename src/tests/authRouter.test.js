@@ -18,8 +18,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
+                    name: `${Date.now()}`,
+                    email: `${Date.now()}@email.com`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -34,7 +34,7 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    email: "vinicius@email.com",
+                    email: `${Date.now()}@email.com`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -48,7 +48,7 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: "vinicius",
+                    name: `${Date.now()}`,
                     password: "12345678",
                     confirmPassword: "12345678"
                 })
@@ -62,8 +62,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com"
+                    name: `${Date.now()}`,
+                    email: `${Date.now()}@email.com`
                 })
 
             expect(response.status).toBe(400)
@@ -75,8 +75,8 @@ describe("Auth Router", () => {
             const response = await request(app)
                 .post("/auth/signup")
                 .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
+                    name: `${Date.now()}`,
+                    email: `${Date.now()}@email.com`,
                     password: "123456789",
                     confirmPassword: "12345678"
                 })
@@ -88,18 +88,21 @@ describe("Auth Router", () => {
     })
 
     describe("login", () => {
+        const user = {
+            name: `${Date.now()}`,
+            email: `${Date.now()}@email.com`,
+            password: "12345678",
+            confirmPassword: "12345678"
+        }
+
         it("returns a token", async () => {
             await request(app)
                 .post("/auth/signup")
-                .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
-                    password: "12345678",
-                    confirmPassword: "12345678"
-                })
+                .send(user)
+
             const response = await request(app)
                 .post("/auth/login")
-                .send({ email: "vinicius@email.com", password: "12345678" })
+                .send({ email: user.email, password: user.password })
             
             expect(response.status).toBe(200)
             expect(response.body).toHaveProperty("token")
@@ -108,15 +111,11 @@ describe("Auth Router", () => {
         it("rejects nonexistent email", async () => {
             await request(app)
                 .post("/auth/signup")
-                .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
-                    password: "12345678",
-                    confirmPassword: "12345678"
-                })
+                .send(user)
+
             const response = await request(app)
                 .post("/auth/login")
-                .send({ email: "invalid@email.com", password: "12345678" })
+                .send({ email: "invalid@email.com", password: user.password })
             
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("message")
@@ -126,15 +125,11 @@ describe("Auth Router", () => {
         it("rejects invalid password", async () => {
             await request(app)
                 .post("/auth/signup")
-                .send({
-                    name: "vinicius",
-                    email: "vinicius@email.com",
-                    password: "12345678",
-                    confirmPassword: "12345678"
-                })
+                .send(user)
+
             const response = await request(app)
                 .post("/auth/login")
-                .send({ email: "vinicius@email.com", password: "invalidPassword" })
+                .send({ email: user.email, password: "invalidPassword" })
 
             expect(response.status).toBe(400)
             expect(response.body).toHaveProperty("message")
