@@ -1,4 +1,4 @@
-﻿# Encurtador de URL
+# Encurtador de URL
 
 Uma API RESTful para um serviço de encurtador de URL. A API é responsável por criar, armazenar e editar URLs encurtadas.
 

@@ -28,9 +28,11 @@ describe("Auth Router", () => {
                 })
 
             expect(response.status).toBe(201)
-            expect(response.body).toHaveProperty("name")
-            expect(response.body).toHaveProperty("email")
+            expect(response.body).toHaveProperty("message")
+            expect(response.body).not.toHaveProperty("name")
+            expect(response.body).not.toHaveProperty("email")
             expect(response.body).not.toHaveProperty("password")
+            expect(response.body).not.toHaveProperty("id")
         })
         
         it("rejects empty name input", async () => {
@@ -100,10 +102,14 @@ describe("Auth Router", () => {
                 
             expect(response.status).toBe(200)
             expect(response.body).toHaveProperty("token")
+            expect(response.body).not.toHaveProperty("name")
+            expect(response.body).not.toHaveProperty("email")
+            expect(response.body).not.toHaveProperty("password")
+            expect(response.body).not.toHaveProperty("id")
         })
 
         it("rejects nonexistent email", async () => {
-            const user = await createTestUser("auth", password)
+            await createTestUser("auth", password)
 
             const response = await request(app)
                 .post("/auth/login")

@@ -21,7 +21,7 @@ export const singup = async (req, res, next) => {
             include: { password: false }
         })
 
-        res.status(201).json(newUser)
+        res.status(201).json({ message: "User Created Successfully" })
     } catch (error) {
         next(error)
     }
