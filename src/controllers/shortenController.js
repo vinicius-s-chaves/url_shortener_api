@@ -12,7 +12,16 @@ export const createShortenURL = async (req, res, next) => {
                 user: {
                     connect: { email: req.user.email }
                 }
-            }
+            },
+            include: { 
+                user: {
+                    select: {
+                        name: true,
+                        id: true
+                    }
+                },
+                user_id: false
+            },
         })
         await prisma.accessCount.create({
             data: { url: { connect: { id: newUrl.id } } }
@@ -27,21 +36,23 @@ export const getShortUrl = async (req, res, next) => {
     const { shortCode } = req.params
     try {
         const url = await prisma.shortenUrl.findUnique({
-            where: { shortCode }
+            where: { shortCode },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        id: true
+                    }
+                },
+                user_id: false
+            }
         })
         if(!url) throw new CustomError(404, "URL Not Found")
         await prisma.accessCount.update({
             where: { url_id: url.id },
             data: { count: { increment: 1 } },
         })
-        res.json({
-            id: url.id,
-            url: url.url,
-            shortCode: url.shortCode,
-            createdAt: url.createdAt,
-            updatedAt: url.updatedAt,
-            user_id: url.user_id
-        })
+        res.json(url)
     } catch (error) {
         next(error)
     }
@@ -56,7 +67,16 @@ export const updateShortUrl = async (req, res, next) => {
         const updatedUrl = await prisma.shortenUrl.update({
             where: { shortCode },
             data: { url },
-            include: { count: false }
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        id: true
+                    }
+                },
+                user_id: false,
+                count: false
+            }
         })
         res.json(updatedUrl)
     } catch (error) {
@@ -81,16 +101,21 @@ export const getUrlStats = async (req, res, next) => {
     try {
         const url = await prisma.shortenUrl.findUnique({
             where: { shortCode },
-            include: { count: { select: { count: true } } }
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        id: true
+                    }
+                },
+                user_id: false,
+                count: { select: { count: true } }
+            }
         })
         if(!url) throw new CustomError(404, "URL Not Found")
         res.json({
-            id: url.id,
-            url: url.url,
-            shortCode: url.shortCode,
-            count: url.count.count,
-            createdAt: url.createdAt,
-            updatedAt: url.updatedAt
+            ...url,
+            count: url.count.count
         })
     } catch (error) {
         next(error)

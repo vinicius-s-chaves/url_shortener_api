@@ -36,6 +36,8 @@ describe("Shorten Router", async () => {
             expect(response.status).toBe(201)
             expect(response.body).toHaveProperty("url")
             expect(response.body).toHaveProperty("shortCode")
+            expect(response.body).toHaveProperty("user")
+            expect(response.body).not.toHaveProperty("user_id")
             expect(response.body).not.toHaveProperty("accessCount")
         })
     
@@ -95,6 +97,11 @@ describe("Shorten Router", async () => {
 
             expect(response.status).toBe(200)
             expect(response.body.url).toBe(newUrl)
+            expect(response.body).toHaveProperty("url")
+            expect(response.body).toHaveProperty("shortCode")
+            expect(response.body).toHaveProperty("user")
+            expect(response.body).not.toHaveProperty("user_id")
+            expect(response.body).not.toHaveProperty("accessCount")
         })
 
         it("returns 404 if url does not exist", async () => {
@@ -142,6 +149,10 @@ describe("Shorten Router", async () => {
             expect(response.status).toBe(200)
             expect(response.body).toHaveProperty("count")
             expect(response.body.count).toBe(0)
+            expect(response.body).toHaveProperty("url")
+            expect(response.body).toHaveProperty("shortCode")
+            expect(response.body).toHaveProperty("user")
+            expect(response.body).not.toHaveProperty("user_id")
         })
 
         it("increments url access count", async () => {
